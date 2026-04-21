@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clean the Netflix Dataset</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f7f7f5;
+      --panel: #ffffff;
+      --text: #171717;
+      --muted: #666b73;
+      --line: #deded8;
+      --accent: #d9232e;
+      --accent-dark: #9f1420;
+      --blue: #245b91;
+      --green: #1b7a59;
+      --gold: #a86814;
+      --shadow: 0 18px 50px rgba(20, 20, 20, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      border-bottom: 1px solid var(--line);
+      background: rgba(247, 247, 245, 0.94);
+      backdrop-filter: blur(14px);
+    }
+
+    .nav {
+      max-width: 1120px;
+      margin: 0 auto;
+      min-height: 64px;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      letter-spacing: 0;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--accent), #1a1a1a);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 18px;
+      font-weight: 900;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .nav-links a,
+    .button {
+      min-height: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+    }
+
+    .nav-links a:hover,
+    .button:hover {
+      transform: translateY(-1px);
+      border-color: #bdbdb6;
+    }
+
+    .button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .button.primary:hover {
+      background: var(--accent-dark);
+      border-color: var(--accent-dark);
+    }
+
+    .page {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 36px 24px 56px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.02fr) minmax(320px, 0.98fr);
+      gap: 28px;
+      align-items: center;
+      min-height: calc(100vh - 170px);
+      padding: 28px 0 44px;
+    }
+
+    .eyebrow {
+      margin: 0 0 12px;
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0;
+    }
+
+    h1 {
+      margin: 0;
+      max-width: 680px;
+      font-size: clamp(38px, 6vw, 72px);
+      line-height: 0.95;
+      letter-spacing: 0;
+    }
+
+    .lead {
+      margin: 20px 0 0;
+      max-width: 630px;
+      color: #3e4248;
+      font-size: clamp(17px, 2vw, 21px);
+    }
+
+    .actions {
+      margin-top: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .hero-visual {
+      min-height: 430px;
+      border-radius: 8px;
+      overflow: hidden;
+      background:
+        linear-gradient(145deg, rgba(217, 35, 46, 0.86), rgba(23, 23, 23, 0.92)),
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.14) 0 1px, transparent 1px 76px);
+      color: #fff;
+      box-shadow: var(--shadow);
+      position: relative;
+      display: grid;
+      align-content: end;
+      padding: 26px;
+    }
+
+    .hero-visual::before {
+      content: "";
+      position: absolute;
+      inset: 22px 22px auto auto;
+      width: min(56%, 260px);
+      aspect-ratio: 1;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background:
+        linear-gradient(90deg, transparent 49%, rgba(255, 255, 255, 0.26) 50%, transparent 51%),
+        linear-gradient(0deg, transparent 49%, rgba(255, 255, 255, 0.26) 50%, transparent 51%),
+        rgba(255, 255, 255, 0.08);
+      opacity: 0.8;
+    }
+
+    .visual-table {
+      position: relative;
+      z-index: 1;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 8px;
+      overflow: hidden;
+      background: rgba(0, 0, 0, 0.28);
+    }
+
+    .visual-row {
+      display: grid;
+      grid-template-columns: 1.1fr 0.8fr 0.9fr;
+      gap: 1px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .visual-row:last-child {
+      border-bottom: 0;
+    }
+
+    .visual-cell {
+      min-height: 42px;
+      padding: 11px 12px;
+      color: rgba(255, 255, 255, 0.88);
+      font-size: 13px;
+      background: rgba(255, 255, 255, 0.07);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .visual-row.header .visual-cell {
+      color: #fff;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .section {
+      padding: 42px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 18px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: clamp(26px, 4vw, 42px);
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .section-note {
+      margin: 0;
+      color: var(--muted);
+      max-width: 520px;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .metric {
+      min-height: 124px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      padding: 18px;
+      box-shadow: 0 10px 30px rgba(20, 20, 20, 0.04);
+    }
+
+    .metric span {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .metric strong {
+      display: block;
+      margin-top: 12px;
+      color: var(--text);
+      font-size: clamp(28px, 4vw, 40px);
+      line-height: 1;
+    }
+
+    .metric:nth-child(2) strong {
+      color: var(--blue);
+    }
+
+    .metric:nth-child(3) strong {
+      color: var(--green);
+    }
+
+    .metric:nth-child(4) strong {
+      color: var(--gold);
+    }
+
+    .workflow {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .step {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      padding: 18px;
+      min-height: 170px;
+    }
+
+    .step-number {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 18px;
+      color: #fff;
+      background: var(--text);
+      font-weight: 800;
+    }
+
+    .step h3 {
+      margin: 0 0 8px;
+      font-size: 19px;
+      letter-spacing: 0;
+    }
+
+    .step p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .files {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .file-link {
+      min-height: 150px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 22px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      padding: 18px;
+      box-shadow: 0 10px 30px rgba(20, 20, 20, 0.04);
+    }
+
+    .file-link:hover {
+      border-color: #bdbdb6;
+    }
+
+    .file-link strong {
+      font-size: 18px;
+    }
+
+    .file-link span {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .file-type {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: fit-content;
+      min-height: 30px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: #f0f0eb;
+      color: #34373c;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .footer {
+      padding: 26px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    @media (max-width: 880px) {
+      .nav {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 16px 20px;
+      }
+
+      .nav-links {
+        width: 100%;
+        justify-content: flex-start;
+      }
+
+      .hero {
+        grid-template-columns: 1fr;
+        min-height: auto;
+      }
+
+      .hero-visual {
+        min-height: 360px;
+      }
+
+      .metrics,
+      .workflow,
+      .files {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .section-heading {
+        display: block;
+      }
+
+      .section-note {
+        margin-top: 10px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .page {
+        padding: 28px 18px 42px;
+      }
+
+      .nav-links a {
+        flex: 1 1 150px;
+      }
+
+      .actions .button {
+        width: 100%;
+      }
+
+      .metrics,
+      .workflow,
+      .files {
+        grid-template-columns: 1fr;
+      }
+
+      .visual-row {
+        grid-template-columns: 1fr 0.8fr;
+      }
+
+      .visual-row .visual-cell:nth-child(3) {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <nav class="nav" aria-label="Primary navigation">
+      <a class="brand" href="#top" aria-label="Clean the Netflix Dataset home">
+        <span class="brand-mark">N</span>
+        <span>Netflix Dataset Cleaning</span>
+      </a>
+      <div class="nav-links">
+        <a href="netflix_dataset_cleaning.ipynb" title="Open the Jupyter Notebook">Notebook</a>
+        <a href="netflix_titles_cleaned.csv" title="Download the cleaned CSV file">Clean CSV</a>
+        <a href="https://github.com/Shaikhuwaiz/Clean-the-Netflix-Dataset" title="Open the GitHub repository">GitHub</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top" class="page">
+    <section class="hero" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow">Python, Pandas, Jupyter Notebook</p>
+        <h1 id="page-title">Clean the Netflix Dataset</h1>
+        <p class="lead">
+          A data cleaning project that loads the Netflix titles dataset, inspects missing values, fixes mixed duration values, parses dates, and exports a cleaned CSV for analysis.
+        </p>
+        <div class="actions">
+          <a class="button primary" href="netflix_titles_cleaned.csv">Download Clean CSV</a>
+          <a class="button" href="netflix_dataset_cleaning.ipynb">View Notebook</a>
+        </div>
+      </div>
+
+      <div class="hero-visual" aria-label="Preview of cleaned dataset columns">
+        <div class="visual-table">
+          <div class="visual-row header">
+            <div class="visual-cell">title</div>
+            <div class="visual-cell">duration_value</div>
+            <div class="visual-cell">date_added</div>
+          </div>
+          <div class="visual-row">
+            <div class="visual-cell">Dick Johnson Is Dead</div>
+            <div class="visual-cell">90</div>
+            <div class="visual-cell">2021-09-25</div>
+          </div>
+          <div class="visual-row">
+            <div class="visual-cell">Blood & Water</div>
+            <div class="visual-cell">2</div>
+            <div class="visual-cell">2021-09-24</div>
+          </div>
+          <div class="visual-row">
+            <div class="visual-cell">Ganglands</div>
+            <div class="visual-cell">1</div>
+            <div class="visual-cell">2021-09-24</div>
+          </div>
+          <div class="visual-row">
+            <div class="visual-cell">Jailbirds New Orleans</div>
+            <div class="visual-cell">1</div>
+            <div class="visual-cell">2021-09-24</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="metrics-title">
+      <div class="section-heading">
+        <h2 id="metrics-title">Project Summary</h2>
+        <p class="section-note">The notebook keeps the cleaning decisions visible so the final CSV can be reviewed and reused.</p>
+      </div>
+      <div class="metrics">
+        <div class="metric">
+          <span>Raw Rows</span>
+          <strong>8,807</strong>
+        </div>
+        <div class="metric">
+          <span>Columns Cleaned</span>
+          <strong>6+</strong>
+        </div>
+        <div class="metric">
+          <span>Date Column</span>
+          <strong>Parsed</strong>
+        </div>
+        <div class="metric">
+          <span>Output</span>
+          <strong>CSV</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="workflow-title">
+      <div class="section-heading">
+        <h2 id="workflow-title">Cleaning Workflow</h2>
+        <p class="section-note">The workflow follows the project requirements from loading the dataset through exporting the cleaned result.</p>
+      </div>
+      <div class="workflow">
+        <article class="step">
+          <div class="step-number">1</div>
+          <h3>Inspect</h3>
+          <p>Loaded the Kaggle dataset and reviewed structure with head, info, describe, and missing-value counts.</p>
+        </article>
+        <article class="step">
+          <div class="step-number">2</div>
+          <h3>Clean</h3>
+          <p>Handled missing values column by column and corrected duration values stored in the wrong field.</p>
+        </article>
+        <article class="step">
+          <div class="step-number">3</div>
+          <h3>Export</h3>
+          <p>Split duration into numeric and unit columns, converted dates, and saved the cleaned DataFrame as CSV.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="files-title">
+      <div class="section-heading">
+        <h2 id="files-title">Project Files</h2>
+        <p class="section-note">Use these files to review the notebook, inspect the cleaned data, or see the original source file.</p>
+      </div>
+      <div class="files">
+        <a class="file-link" href="netflix_dataset_cleaning.ipynb">
+          <span class="file-type">Notebook</span>
+          <strong>netflix_dataset_cleaning.ipynb</strong>
+          <span>Complete Pandas cleaning workflow.</span>
+        </a>
+        <a class="file-link" href="netflix_titles_cleaned.csv">
+          <span class="file-type">Clean CSV</span>
+          <strong>netflix_titles_cleaned.csv</strong>
+          <span>Final exported dataset.</span>
+        </a>
+        <a class="file-link" href="netflix_titles.csv">
+          <span class="file-type">Raw CSV</span>
+          <strong>netflix_titles.csv</strong>
+          <span>Original Kaggle dataset file.</span>
+        </a>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p>Repository: <a href="https://github.com/Shaikhuwaiz/Clean-the-Netflix-Dataset">github.com/Shaikhuwaiz/Clean-the-Netflix-Dataset</a></p>
+    </footer>
+  </main>
+</body>
+</html>
