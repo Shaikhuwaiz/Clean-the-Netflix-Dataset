@@ -170,28 +170,15 @@
       border-radius: 8px;
       overflow: hidden;
       background:
-        linear-gradient(145deg, rgba(217, 35, 46, 0.86), rgba(23, 23, 23, 0.92)),
-        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.14) 0 1px, transparent 1px 76px);
+        linear-gradient(145deg, rgba(217, 35, 46, 0.9), rgba(23, 23, 23, 0.94)),
+        repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.09) 0 1px, transparent 1px 56px),
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.08) 0 1px, transparent 1px 84px);
       color: #fff;
       box-shadow: var(--shadow);
       position: relative;
       display: grid;
-      align-content: end;
+      align-content: center;
       padding: 26px;
-    }
-
-    .hero-visual::before {
-      content: "";
-      position: absolute;
-      inset: 22px 22px auto auto;
-      width: min(56%, 260px);
-      aspect-ratio: 1;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      background:
-        linear-gradient(90deg, transparent 49%, rgba(255, 255, 255, 0.26) 50%, transparent 51%),
-        linear-gradient(0deg, transparent 49%, rgba(255, 255, 255, 0.26) 50%, transparent 51%),
-        rgba(255, 255, 255, 0.08);
-      opacity: 0.8;
     }
 
     .visual-table {
