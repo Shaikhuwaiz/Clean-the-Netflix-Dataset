@@ -1,6 +1,8 @@
 # Clean the Netflix Dataset
 
-Project URL: https://github.com/Shaikhuwaiz/Clean-the-Netflix-Dataset
+Project URL: https://roadmap.sh/projects/cleaning-netflix-dataset
+
+Solution Repository: https://github.com/Shaikhuwaiz/Clean-the-Netflix-Dataset
 
 ## Project Description
 
